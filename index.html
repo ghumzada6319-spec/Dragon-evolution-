@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d1c">
+<title>Dragon Evolution — Rise of the Ancient</title>
+<style>
+:root{--bg:#090d1c;--panel:rgba(18,25,48,.88);--gold:#ffd36a;--cyan:#6cf5ed;--pink:#ff77bd;--text:#f4f6ff;--muted:#aab4d1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 0%,#26345b 0%,#111a35 35%,#080b18 78%)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{height:100%;max-width:1100px;margin:auto;display:flex;flex-direction:column;padding:12px;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2;min-height:54px;padding:2px 3px}
+.hud{display:none!important}
+.settings-only{width:48px;height:48px;border-radius:16px;font-size:22px;background:linear-gradient(145deg,#29385f,#141e39);border:1px solid #ffffff30;box-shadow:0 7px 22px #0005}
+.brand{font-size:clamp(18px,4.2vw,27px);letter-spacing:1.2px}
+.brand small{font-size:8px;letter-spacing:3.2px}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:clamp(17px,3vw,25px);background:linear-gradient(90deg,#fff1b8,#ffbd54,#ff7ab9);-webkit-background-clip:text;color:transparent;text-shadow:0 5px 25px #ffb84a33}
+.brand small{display:block;font-size:9px;letter-spacing:4px;color:#aab4d1}
+.top-actions{display:flex;gap:7px}.icon-btn{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:9px 12px;font-size:13px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:2}
+.stat{background:var(--panel);border:1px solid #ffffff18;border-radius:13px;padding:8px 11px;min-width:0;box-shadow:0 8px 22px #0003}
+.stat label{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:800}.stat strong{font-size:clamp(14px,2.4vw,20px)}
+.bar{height:5px;background:#ffffff16;border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#53e7d8,#b8ff9b);border-radius:9px;transition:width .2s}
+#arena{position:relative;flex:1;min-height:260px;border:1px solid #ffffff24;border-radius:25px;overflow:hidden;background:linear-gradient(#172548 0%,#25385c 45%,#26314d 46%,#10182d 100%);box-shadow:0 18px 55px #0008,inset 0 0 70px #080b1b}
+#game{width:100%;height:100%;display:block;touch-action:none}
+#arena:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#9bd9ff0a,transparent 35%,#060a1a66)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#070b18a8;backdrop-filter:blur(7px);z-index:4}
+.card{width:min(440px,100%);padding:24px;border-radius:22px;text-align:center;background:linear-gradient(145deg,#202c50f2,#11182df5);border:1px solid #ffffff2a;box-shadow:0 20px 70px #0009}
+.dragon-logo{font-size:58px;filter:drop-shadow(0 8px 20px #ff9f3c66);margin-bottom:5px}
+.card h1{margin:0 0 7px;font-size:clamp(24px,6vw,36px);line-height:1.05;background:linear-gradient(90deg,#fff4c4,#ffc35c,#ff82b8);-webkit-background-clip:text;color:transparent}
+.card p{color:#c3cce4;font-size:13px;line-height:1.6;margin:10px 0 18px}
+.primary{padding:13px 22px;border-radius:13px;background:linear-gradient(100deg,#ffbd54,#ff7f9e);color:#24152a;font-weight:1000;box-shadow:0 8px 25px #ff9e4b44}
+.secondary{padding:11px 16px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff25;font-weight:800}
+.row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.hidden{display:none!important}
+#soundBtn{display:none!important}
+.bottom{padding:0 3px 3px;min-height:54px}
+.controls{gap:12px}
+#leftBtn,#rightBtn{font-size:23px;color:#f5f8ff}
+.ctrl:active,.ctrl.pressed{transform:translateY(2px) scale(.96);background:linear-gradient(145deg,#4d679d,#24365f);border-color:#9be9ff;box-shadow:0 0 22px #75e9ff55,inset 0 1px #ffffff55}
+.controls{padding:5px 8px;border-radius:20px;background:#0b1225a8;border:1px solid #ffffff18;box-shadow:0 8px 24px #0005}
+#toast{position:absolute;top:15px;left:50%;transform:translateX(-50%);z-index:3;background:#10182ddd;border:1px solid #ffffff2b;border-radius:99px;padding:8px 15px;font-size:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;z-index:2}
+.controls{display:flex;gap:8px;align-items:center}
+.ctrl{width:56px;height:52px;border-radius:18px;background:linear-gradient(145deg,#35466fdd,#17223fef);border:1px solid #ffffff35;font-size:22px;touch-action:none;user-select:none;box-shadow:0 8px 22px #0006,inset 0 1px #ffffff20;backdrop-filter:blur(8px)}
+#boost{width:auto;padding:0 14px;font-size:11px;font-weight:900;color:#ffe1a0}
+.modal{position:absolute;inset:0;z-index:6;background:#050816c9;display:flex;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(8px)}
+.modal-box{width:min(430px,100%);max-height:90%;overflow:auto;background:#151e39;border:1px solid #ffffff2b;border-radius:20px;padding:20px}
+.modal-box h2{margin:0 0 14px;color:#ffe0a0}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff13;font-size:13px}
+.setting input[type=range]{width:120px}.setting select{background:#253253;color:white;border:1px solid #ffffff30;border-radius:8px;padding:7px}
+.toggle{accent-color:#ffbd54;width:18px;height:18px}
+.evo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.evo{background:#ffffff0d;border:1px solid #ffffff20;border-radius:12px;padding:12px 5px;font-size:11px;color:#b9c5e1}
+.evo b{display:block;font-size:28px;margin-bottom:5px}.evo.active{border-color:#ffcb69;background:#ffca6917;color:#fff}
+.ad-slot{display:none}
+@media(min-width:700px){#app{padding:16px}.bottom{font-size:12px}.ctrl{width:54px;height:46px}}
+@media(max-width:430px){#app{padding:9px;gap:8px}header{min-height:50px}.bottom{font-size:10px}.ctrl{width:54px;height:50px}.brand small{letter-spacing:2.5px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ADSTERRA START: paste your approved Adsterra ad code here if desired. Keep the ad outside the game controls. -->
+  <div class="ad-slot" id="ad-start"></div>
+  <header>
+    <div class="brand">DRAGON EVOLUTION<small>RISE OF THE ANCIENT</small></div>
+    <div class="top-actions">
+      <button class="icon-btn settings-only" id="pauseBtn" aria-label="Pause game">Ⅱ</button>
+      <button class="icon-btn settings-only" id="settingsBtn" aria-label="Open settings">⚙</button>
+    </div>
+    <button id="soundBtn" type="button" aria-hidden="true" tabindex="-1">🔊</button>
+  </header>
+  <section class="hud">
+    <div class="stat"><label>LEVEL</label><strong id="level">01</strong><div class="bar"><i id="xpbar"></i></div></div>
+    <div class="stat"><label>EXPERIENCE</label><strong id="xp">0 / 80</strong></div>
+    <div class="stat"><label>GEMS</label><strong id="gems">💎 0</strong></div>
+    <div class="stat"><label>BEST SCORE</label><strong id="best">0</strong></div>
+  </section>
+  <main id="arena">
+    <canvas id="game"></canvas>
+    <div id="toast"></div>
+    <div class="overlay" id="startScreen">
+      <div class="card">
+        <div class="dragon-logo">🐉</div>
+        <h1>DRAGON<br>EVOLUTION</h1>
+        <p>Begin as a tiny dragon. Collect glowing spirit orbs, dodge falling meteors and evolve into a legendary sky guardian.</p>
+        <div class="row"><button class="primary" id="playBtn">▶ PLAY NOW</button><button class="secondary" id="howBtn">HOW TO PLAY</button></div>
+      </div>
+    </div>
+    <div class="overlay hidden" id="pauseScreen">
+      <div class="card"><div class="dragon-logo">⏸️</div><h1>PAUSED</h1><p>Your dragon is taking a breather.</p><div class="row"><button class="primary" id="resumeBtn">RESUME</button><button class="secondary" id="pauseSettingsBtn">SETTINGS</button></div></div>
+    </div>
+    <div class="overlay hidden" id="overScreen">
+      <div class="card"><div class="dragon-logo" id="overEmoji">🐲</div><h1 id="overTitle">FLIGHT OVER</h1><p id="overText">Your dragon's journey ends here.</p><div class="row"><button class="primary" id="againBtn">↻ PLAY AGAIN</button><button class="secondary" id="evoBtn">EVOLUTION</button></div></div>
+    </div>
+    <div class="modal hidden" id="settingsModal">
+      <div class="modal-box">
+        <h2>⚙ GAME SETTINGS</h2>
+        <div class="setting"><span>Sound effects</span><input class="toggle" type="checkbox" id="sfxToggle" checked></div>
+        <div class="setting"><span>Background music</span><input class="toggle" type="checkbox" id="musicToggle"></div>
+        <div class="setting"><span>Master volume</span><input type="range" id="volume" min="0" max="100" value="65"></div>
+        <div class="setting"><span>Difficulty</span><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></div>
+        <div class="setting"><span>Screen shake</span><input class="toggle" type="checkbox" id="shakeToggle" checked></div>
+        <div class="setting"><span>Show particles</span><input class="toggle" type="checkbox" id="particlesToggle" checked></div>
+        <div class="setting"><span>Touch controls</span><input class="toggle" type="checkbox" id="controlsToggle" checked></div>
+        <div class="setting"><span>Touch button size</span><input type="range" id="controlSize" min="40" max="76" value="54"></div>
+        <div class="setting"><span>Control sensitivity</span><select id="sensitivity"><option value="0.8">Relaxed</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></div>
+        <p style="color:#9eabc9;font-size:11px;line-height:1.5">Use the two arrow buttons or keyboard ← → to guide your dragon. Settings and best score are saved on this device.</p>
+        <div class="row"><button class="primary" id="closeSettings">SAVE & CLOSE</button></div>
+      </div>
+    </div>
+    <div class="modal hidden" id="howModal">
+      <div class="modal-box">
+        <h2>🐉 HOW TO PLAY</h2>
+        <div style="display:grid;gap:12px;color:#d4def5;font-size:13px;line-height:1.55">
+          <div>👈 <b>Move left:</b> Press and hold the left arrow button.</div>
+          <div>👉 <b>Move right:</b> Press and hold the right arrow button.</div>
+          <div>✨ <b>Collect spirit orbs:</b> Each orb gives gems, experience and points.</div>
+          <div>☄️ <b>Avoid meteors:</b> Hitting a meteor ends the flight.</div>
+          <div>🐲 <b>Evolve:</b> Gain experience to unlock stronger dragon forms at levels 3 and 6.</div>
+          <div>⌨️ <b>Keyboard:</b> Use ← / → or A / D. Press Escape to pause or resume.</div>
+        </div>
+        <div class="row" style="margin-top:18px"><button class="primary" id="closeHow">GOT IT!</button></div>
+      </div>
+    </div>
+    <div class="modal hidden" id="evoModal">
+      <div class="modal-box">
+        <h2>🐉 DRAGON EVOLUTION</h2>
+        <p style="color:#b9c5e1;font-size:12px">Grow stronger as you collect spirit orbs. New forms unlock automatically.</p>
+        <div class="evo-grid">
+          <div class="evo" id="form0"><b>🐣</b>HATCHLING<br>Level 1</div>
+          <div class="evo" id="form1"><b>🐲</b>EMBER<br>Level 3</div>
+          <div class="evo" id="form2"><b>🐉</b>WYVERN<br>Level 6</div>
+        </div>
+        <div class="row"><button class="primary" id="closeEvo">BACK TO GAME</button></div>
+      </div>
+    </div>
+  </main>
+  <footer class="bottom">
+    <span>✨ Collect orbs&nbsp; • &nbsp;☄️ Dodge meteors</span>
+    <div class="controls">
+      <button class="ctrl" id="leftBtn" aria-label="Move left">◀</button>
+      <button class="ctrl" id="rightBtn" aria-label="Move right">▶</button>
+    </div>
+  </footer>
+  <!-- ADSTERRA END: paste your approved Adsterra ad code here if desired. -->
+  <div class="ad-slot" id="ad-end"></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d'),arena=$('arena');
+let W=0,H=0,dpr=1,last=0,raf=0,state='menu',score=0,gems=0,xp=0,level=1,dragonX=0,dragonY=0,velocity=0,objects=[],particles=[],stars=[];
+let left=false,right=false,boosting=false,spawn=0,shake=0,toastTimer=0,musicTimer=null,audio=null;
+let settings={sfx:true,music:false,volume:65,difficulty:'normal',shake:true,particles:true,controls:true,controlSize:54,sensitivity:1};
+let best=Number(localStorage.getItem('dragonBest')||0);
+$('best').textContent=best;
+const forms=[{emoji:'🐣',name:'Hatchling',color:'#ffca72',speed:260},{emoji:'🐲',name:'Ember',color:'#ff875d',speed:285},{emoji:'🐉',name:'Wyvern',color:'#8be9ff',speed:315}];
+let form=0;
+function resize(){const r=arena.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);dragonX=W/2;dragonY=H*.72;stars=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H*.65,r:Math.random()*1.7+.3,a:Math.random()*.6+.2}))}
+addEventListener('resize',resize);resize();
+function audioCtx(){if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio&&audio.state==='suspended')audio.resume();return audio}
+function tone(freq,duration,type='sine',vol=.08,slide=0){if(!settings.sfx)return;const a=audioCtx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),now+duration);g.gain.setValueAtTime(vol*(settings.volume/100),now);g.gain.exponentialRampToValueAtTime(.001,now+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(now+duration)}
+function sound(kind){if(kind==='orb'){tone(620,.12,'sine',.09,420);tone(950,.1,'triangle',.04)}if(kind==='hit'){tone(180,.4,'sawtooth',.13,-120);tone(85,.35,'triangle',.08,-30)}if(kind==='evolve'){[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.09,150),i*90));roar()}if(kind==='roar'){roar()}if(kind==='boost'){tone(240,.18,'sawtooth',.06,500)}}
+function roar(){if(!settings.sfx)return;const a=audioCtx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(115,a.currentTime);o.frequency.exponentialRampToValueAtTime(48,a.currentTime+.38);f.type='lowpass';f.frequency.value=550;g.gain.setValueAtTime(.001,a.currentTime);g.gain.linearRampToValueAtTime(.12*settings.volume/100,a.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.45);o.connect(f);f.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.46)}
+function music(){stopMusic();if(!settings.music||!audio)return;let n=0;musicTimer=setInterval(()=>{if(state!=='playing'||!settings.music)return;const notes=[196,247,294,370,294,247];const a=audioCtx();const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=notes[n++%notes.length];g.gain.value=.018*settings.volume/100;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.22)},340)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1500)}
+function difficulty(){return settings.difficulty==='easy'?.8:settings.difficulty==='hard'?1.35:1}
+function reset(){score=0;gems=0;xp=0;level=1;form=0;objects=[];particles=[];spawn=0;shake=0;dragonX=W/2;dragonY=H*.72;velocity=0;updateHud()}
+function start(){audioCtx();reset();state='playing';hideScreens();last=performance.now();music();sound('roar');cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function hideScreens(){['startScreen','pauseScreen','overScreen'].forEach(id=>$(id).classList.add('hidden'))}
+function pause(){if(state!=='playing')return;state='paused';stopMusic();$('pauseScreen').classList.remove('hidden')}
+function resume(){if(state!=='paused')return;$('pauseScreen').classList.add('hidden');state='playing';last=performance.now();music();raf=requestAnimationFrame(loop)}
+function gameOver(){if(state!=='playing')return;state='over';stopMusic();sound('hit');if(score>best){best=score;localStorage.setItem('dragonBest',best)}$('best').textContent=best;$('overEmoji').textContent=forms[form].emoji;$('overTitle').textContent='FLIGHT OVER';$('overText').textContent=`Score: ${score} • Gems: ${gems} • Dragon reached level ${level}.`; $('overScreen').classList.remove('hidden')}
+function updateHud(){$('level').textContent=String(level).padStart(2,'0');$('xp').textContent=`${xp} / ${xpNeed()}`;$('gems').textContent='💎 '+gems;$('xpbar').style.width=Math.min(100,xp/xpNeed()*100)+'%'}
+function xpNeed(){return 80+(level-1)*35}
+function evolveCheck(){while(xp>=xpNeed()){xp-=xpNeed();level++;score+=50;if(level>=6)form=2;else if(level>=3)form=1;sound('evolve');toast('✨ EVOLUTION! '+forms[form].name.toUpperCase());burst(dragonX,dragonY,24,forms[form].color)}updateHud()}
+function addObj(type){const x=35+Math.random()*(W-70);objects.push({type,x,y:-30,r:type==='orb'?12:17,vy:(type==='orb'?125:165+Math.random()*60)*difficulty()*(1+level*.045),rot:Math.random()*6})}
+function burst(x,y,n,color){if(!settings.particles)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*190;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.55,max:1,color,r:2+Math.random()*3})}}
+function loop(now){if(state!=='playing')return;const dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
+function update(dt){
+ const speed=forms[form].speed*(settings.sensitivity||1);let dir=(right?1:0)-(left?1:0);if(boosting){dir*=1.35;if(Math.random()<dt*2)sound('boost')}
+ dragonX+=dir*speed*dt;dragonX=Math.max(24,Math.min(W-24,dragonX));
+ spawn-=dt;if(spawn<=0){addObj(Math.random()<.72?'orb':'meteor');spawn=Math.max(.32,.85-level*.035)*(0.7+Math.random()*.6)/difficulty()}
+ for(let i=objects.length-1;i>=0;i--){const o=objects[i];o.y+=o.vy*dt;o.rot+=dt*2;if(Math.hypot(o.x-dragonX,o.y-dragonY)<o.r+19){if(o.type==='orb'){gems++;xp+=12;score+=10;sound('orb');burst(o.x,o.y,9,'#73f8e6');evolveCheck()}else{if(settings.shake)shake=9;burst(o.x,o.y,18,'#ff815e');gameOver()}objects.splice(i,1);continue}if(o.y>H+35)objects.splice(i,1)}
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
+ score+=Math.floor(dt*3);if(shake>0)shake=Math.max(0,shake-35*dt);updateHud()
+}
+function draw(){
+ ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#17254b');sky.addColorStop(.55,'#263d63');sky.addColorStop(1,'#11182f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // distant moon and stars
+ ctx.fillStyle='#ffe9b8';ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(W*.78,H*.17,23,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ stars.forEach(s=>{ctx.globalAlpha=s.a*(.7+.3*Math.sin(performance.now()/700+s.x));ctx.fillStyle='#d9f4ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ // floating mountains
+ ctx.fillStyle='#1b2c4c';ctx.beginPath();ctx.moveTo(0,H*.59);for(let x=0;x<=W+20;x+=35)ctx.lineTo(x,H*.48+Math.sin(x*.018)*22+Math.cos(x*.035)*12);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#101a32';ctx.beginPath();ctx.moveTo(0,H*.73);for(let x=0;x<=W+20;x+=25)ctx.lineTo(x,H*.66+Math.sin(x*.024+1)*15);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // ground glow
+ const g=ctx.createLinearGradient(0,H*.83,0,H);g.addColorStop(0,'#243b55');g.addColorStop(1,'#0c1429');ctx.fillStyle=g;ctx.fillRect(0,H*.83,W,H*.17);
+ objects.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);if(o.type==='orb'){ctx.shadowBlur=22;ctx.shadowColor='#65fff0';ctx.fillStyle='#74fff0';ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-4,3,0,7);ctx.fill();ctx.strokeStyle='#b9fff8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,o.r+5,0,7);ctx.stroke()}else{ctx.shadowBlur=15;ctx.shadowColor='#ff633f';ctx.fillStyle='#ff8055';ctx.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5,rr=i%2?o.r*.72:o.r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.fillStyle='#ffd28c';ctx.beginPath();ctx.arc(-4,-5,4,0,7);ctx.fill()}ctx.restore()});
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+ drawDragon(dragonX,dragonY,forms[form].emoji,forms[form].color);
+ ctx.restore();
+}
+function drawDragon(x,y,emoji,color){
+ ctx.save();ctx.translate(x,y);const flap=Math.sin(performance.now()/95)*.22;
+ // soft aura
+ ctx.shadowBlur=28;ctx.shadowColor=color;ctx.fillStyle=color+'33';ctx.beginPath();ctx.arc(0,0,27,0,7);ctx.fill();
+ // wings
+ ctx.shadowBlur=10;ctx.fillStyle=form===2?'#74d9ff':form===1?'#ff8b67':'#ffce83';
+ ctx.save();ctx.rotate(-.35-flap);ctx.beginPath();ctx.moveTo(-5,-3);ctx.quadraticCurveTo(-40,-39,-38,-4);ctx.quadraticCurveTo(-22,-9,-14,12);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.save();ctx.scale(-1,1);ctx.rotate(-.35-flap);ctx.beginPath();ctx.moveTo(-5,-3);ctx.quadraticCurveTo(-40,-39,-38,-4);ctx.quadraticCurveTo(-22,-9,-14,12);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.font=form===2?'43px serif':form===1?'39px serif':'35px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji,0,0);ctx.restore()
+}
+function showEvo(){['form0','form1','form2'].forEach((id,i)=>$(id).classList.toggle('active',i===form));$('evoModal').classList.remove('hidden')}
+let stateBeforeSettings='menu';
+function settingsOpen(){stateBeforeSettings=state;if(state==='playing'){state='paused';stopMusic();} $('sfxToggle').checked=settings.sfx;$('musicToggle').checked=settings.music;$('volume').value=settings.volume;$('difficulty').value=settings.difficulty;$('shakeToggle').checked=settings.shake;$('particlesToggle').checked=settings.particles;$('controlsToggle').checked=settings.controls;$('controlSize').value=settings.controlSize;$('sensitivity').value=String(settings.sensitivity);$('settingsModal').classList.remove('hidden')}
+function settingsSave(){settings={sfx:$('sfxToggle').checked,music:$('musicToggle').checked,volume:+$('volume').value,difficulty:$('difficulty').value,shake:$('shakeToggle').checked,particles:$('particlesToggle').checked,controls:$('controlsToggle').checked,controlSize:+$('controlSize').value,sensitivity:+$('sensitivity').value};localStorage.setItem('dragonSettings',JSON.stringify(settings));$('settingsModal').classList.add('hidden');document.querySelector('.controls').style.display=settings.controls?'flex':'none';document.querySelectorAll('.ctrl').forEach(b=>{b.style.width=settings.controlSize+'px';b.style.height=(settings.controlSize-4)+'px'});if(stateBeforeSettings==='playing'){state='playing';last=performance.now();music();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);} $('soundBtn').textContent=settings.sfx?'🔊':'🔇'}
+try{Object.assign(settings,JSON.parse(localStorage.getItem('dragonSettings')||'{}'))}catch(e){}
+$('soundBtn').textContent=settings.sfx?'🔊':'🔇';
+document.querySelector('.controls').style.display=settings.controls===false?'none':'flex';
+document.querySelectorAll('.ctrl').forEach(b=>{b.style.width=(settings.controlSize||54)+'px';b.style.height=((settings.controlSize||54)-4)+'px'});
+$('playBtn').onclick=start;
+$('againBtn').onclick=start;
+$('resumeBtn').onclick=resume;
+$('settingsBtn').onclick=settingsOpen;
+$('pauseBtn').onclick=()=>{if(state==='playing')pause();else if(state==='paused')resume();};
+$('pauseSettingsBtn').onclick=settingsOpen;
+$('closeSettings').onclick=settingsSave;
+$('evoBtn').onclick=showEvo;
+$('closeEvo').onclick=()=>$('evoModal').classList.add('hidden');
+$('howBtn').onclick=()=>$('howModal').classList.remove('hidden');
+$('closeHow').onclick=()=>$('howModal').classList.add('hidden');
+$('soundBtn').onclick=()=>{settings.sfx=!settings.sfx;$('soundBtn').textContent=settings.sfx?'🔊':'🔇';if(settings.sfx){audioCtx();sound('roar')}};
+function bindHoldButton(id,setActive){
+  const btn=$(id);
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}setActive(true);btn.classList.add('pressed')});
+  const release=()=>{setActive(false);btn.classList.remove('pressed')};
+  ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>btn.addEventListener(ev,release));
+}
+bindHoldButton('leftBtn',v=>left=v);
+bindHoldButton('rightBtn',v=>right=v);
+// Boost is intentionally not shown in this two-button control layout.
+addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=true;if(['ArrowRight','d','D'].includes(e.key))right=true;if(e.key===' '){e.preventDefault();boosting=true}if(e.key==='Escape'){if(state==='playing')pause();else if(state==='paused')resume()}});
+addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=false;if(['ArrowRight','d','D'].includes(e.key))right=false;if(e.key===' ')boosting=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
+updateHud();draw();
+})();
+</script>
+</body>
+</html>
