@@ -7,10 +7,10 @@
 <title>Dragon Evolution — Rise of the Ancient</title>
 <style>
 :root{--bg:#090d1c;--panel:rgba(18,25,48,.88);--gold:#ffd36a;--cyan:#6cf5ed;--pink:#ff77bd;--text:#f4f6ff;--muted:#aab4d1}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
 body{background:radial-gradient(ellipse at 50% 0%,#26345b 0%,#111a35 35%,#080b18 78%)}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-#app{height:100%;max-width:1100px;margin:auto;display:flex;flex-direction:column;padding:12px;gap:10px}
+#app{min-height:100vh;height:auto;max-width:1100px;margin:auto;display:flex;flex-direction:column;padding:12px;gap:10px}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2;min-height:54px;padding:2px 3px}
 .hud{display:none!important}
 .settings-only{width:48px;height:48px;border-radius:16px;font-size:22px;background:linear-gradient(145deg,#29385f,#141e39);border:1px solid #ffffff30;box-shadow:0 7px 22px #0005}
@@ -23,7 +23,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-
 .stat{background:var(--panel);border:1px solid #ffffff18;border-radius:13px;padding:8px 11px;min-width:0;box-shadow:0 8px 22px #0003}
 .stat label{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted);font-weight:800}.stat strong{font-size:clamp(14px,2.4vw,20px)}
 .bar{height:5px;background:#ffffff16;border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#53e7d8,#b8ff9b);border-radius:9px;transition:width .2s}
-#arena{position:relative;flex:1;min-height:260px;border:1px solid #ffffff24;border-radius:25px;overflow:hidden;background:linear-gradient(#172548 0%,#25385c 45%,#26314d 46%,#10182d 100%);box-shadow:0 18px 55px #0008,inset 0 0 70px #080b1b}
+#arena{position:relative;flex:1 0 auto;height:min(66vh,680px);min-height:360px;border:1px solid #ffffff24;border-radius:25px;overflow:hidden;background:linear-gradient(#172548 0%,#25385c 45%,#26314d 46%,#10182d 100%);box-shadow:0 18px 55px #0008,inset 0 0 70px #080b1b}
 #game{width:100%;height:100%;display:block;touch-action:none}
 #arena:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#9bd9ff0a,transparent 35%,#060a1a66)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#070b18a8;backdrop-filter:blur(7px);z-index:4}
@@ -56,24 +56,26 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-
 .evo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
 .evo{background:#ffffff0d;border:1px solid #ffffff20;border-radius:12px;padding:12px 5px;font-size:11px;color:#b9c5e1}
 .evo b{display:block;font-size:28px;margin-bottom:5px}.evo.active{border-color:#ffcb69;background:#ffca6917;color:#fff}
-.ad-slot{display:none}
+.adsterra-unit{display:flex;justify-content:center;align-items:center;width:100%;min-height:300px;overflow:hidden;padding:8px 0;background:linear-gradient(180deg,#ffffff06,#ffffff02);border-top:1px solid #ffffff0d;border-bottom:1px solid #ffffff0d}.adsterra-unit iframe{max-width:100%;border:0}
 @media(min-width:700px){#app{padding:16px}.bottom{font-size:12px}.ctrl{width:54px;height:46px}}
 @media(max-width:430px){#app{padding:9px;gap:8px}header{min-height:50px}.bottom{font-size:10px}.ctrl{width:54px;height:50px}.brand small{letter-spacing:2.5px}}
 </style>
 </head>
 <body>
 <div id="app">
-  <script>
-  atOptions = {
-    'key' : 'f9266eee08a8afb9fd2fceba670383f9',
-    'format' : 'iframe',
-    'height' : 300,
-    'width' : 160,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/f9266eee08a8afb9fd2fceba670383f9"></script>
-  <div class="ad-slot" id="ad-start"></div>
+  <!-- ADSTERRA START -->
+  <div class="adsterra-unit" aria-label="Advertisement">
+    <script>
+      atOptions = {
+        'key' : 'f9266eee08a8afb9fd2fceba670383f9',
+        'format' : 'iframe',
+        'height' : 300,
+        'width' : 160,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/f9266eee08a8afb9fd2fceba670383f9"></script>
+  </div>
   <header>
     <div class="brand">DRAGON EVOLUTION<small>RISE OF THE ANCIENT</small></div>
     <div class="top-actions">
@@ -155,17 +157,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-
       <button class="ctrl" id="rightBtn" aria-label="Move right">▶</button>
     </div>
   </footer>
-  <script>
-  atOptions = {
-    'key' : 'f9266eee08a8afb9fd2fceba670383f9',
-    'format' : 'iframe',
-    'height' : 300,
-    'width' : 160,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/f9266eee08a8afb9fd2fceba670383f9"></script>
-  <div class="ad-slot" id="ad-end"></div>
+  <!-- ADSTERRA END -->
+  <div class="adsterra-unit" aria-label="Advertisement">
+    <script>
+      atOptions = {
+        'key' : 'f9266eee08a8afb9fd2fceba670383f9',
+        'format' : 'iframe',
+        'height' : 300,
+        'width' : 160,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/f9266eee08a8afb9fd2fceba670383f9"></script>
+  </div>
 </div>
 <script>
 (()=>{
@@ -180,7 +184,7 @@ $('best').textContent=best;
 const forms=[{emoji:'🐣',name:'Hatchling',color:'#ffca72',speed:260},{emoji:'🐲',name:'Ember',color:'#ff875d',speed:285},{emoji:'🐉',name:'Wyvern',color:'#8be9ff',speed:315}];
 let form=0;
 function resize(){const r=arena.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);dragonX=W/2;dragonY=H*.72;stars=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H*.65,r:Math.random()*1.7+.3,a:Math.random()*.6+.2}))}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,180));resize();
 function audioCtx(){if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio&&audio.state==='suspended')audio.resume();return audio}
 function tone(freq,duration,type='sine',vol=.08,slide=0){if(!settings.sfx)return;const a=audioCtx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),now+duration);g.gain.setValueAtTime(vol*(settings.volume/100),now);g.gain.exponentialRampToValueAtTime(.001,now+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(now+duration)}
 function sound(kind){if(kind==='orb'){tone(620,.12,'sine',.09,420);tone(950,.1,'triangle',.04)}if(kind==='hit'){tone(180,.4,'sawtooth',.13,-120);tone(85,.35,'triangle',.08,-30)}if(kind==='evolve'){[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.09,150),i*90));roar()}if(kind==='roar'){roar()}if(kind==='boost'){tone(240,.18,'sawtooth',.06,500)}}
@@ -271,4 +275,4 @@ updateHud();draw();
 })();
 </script>
 </body>
-</html>
+  </html>
