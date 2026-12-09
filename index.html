@@ -56,27 +56,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-
 .evo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
 .evo{background:#ffffff0d;border:1px solid #ffffff20;border-radius:12px;padding:12px 5px;font-size:11px;color:#b9c5e1}
 .evo b{display:block;font-size:28px;margin-bottom:5px}.evo.active{border-color:#ffcb69;background:#ffca6917;color:#fff}
-.adsterra-unit{display:flex;justify-content:center;align-items:center;width:100%;min-height:300px;overflow:hidden;padding:8px 0;background:linear-gradient(180deg,#ffffff06,#ffffff02);border-top:1px solid #ffffff0d;border-bottom:1px solid #ffffff0d}.adsterra-unit iframe{max-width:100%;border:0}
+.adsterra-unit{display:flex;justify-content:center;align-items:center;width:100%;height:300px;min-height:300px;overflow:hidden;padding:0;margin:10px auto 6px;background:transparent}.adsterra-unit iframe{display:block;width:160px;max-width:100%;height:300px;border:0}.adsterra-bottom{order:10}
 @media(min-width:700px){#app{padding:16px}.bottom{font-size:12px}.ctrl{width:54px;height:46px}}
 @media(max-width:430px){#app{padding:9px;gap:8px}header{min-height:50px}.bottom{font-size:10px}.ctrl{width:54px;height:50px}.brand small{letter-spacing:2.5px}}
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- ADSTERRA START -->
-  <div class="adsterra-unit" aria-label="Advertisement">
-    <script>
-      atOptions = {
-        'key' : 'f9266eee08a8afb9fd2fceba670383f9',
-        'format' : 'iframe',
-        'height' : 300,
-        'width' : 160,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/f9266eee08a8afb9fd2fceba670383f9"></script>
-  </div>
-  <header>
+<header>
     <div class="brand">DRAGON EVOLUTION<small>RISE OF THE ANCIENT</small></div>
     <div class="top-actions">
       <button class="icon-btn settings-only" id="pauseBtn" aria-label="Pause game">Ⅱ</button>
@@ -158,7 +145,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;z-
     </div>
   </footer>
   <!-- ADSTERRA END -->
-  <div class="adsterra-unit" aria-label="Advertisement">
+  <div class="adsterra-unit adsterra-bottom" id="adsterra-bottom" aria-label="Advertisement">
     <script>
       atOptions = {
         'key' : 'f9266eee08a8afb9fd2fceba670383f9',
@@ -274,5 +261,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 updateHud();draw();
 })();
 </script>
+
+<script>
+(function(){
+  var slot = document.getElementById('adsterra-bottom');
+  if (!slot) return;
+  var filled = function(){ return !!slot.querySelector('iframe, ins, [id*="container"], [class*="container"]'); };
+  var observer = new MutationObserver(function(){
+    if (filled()) { slot.classList.add('ad-loaded'); observer.disconnect(); }
+  });
+  observer.observe(slot, {childList:true,subtree:true});
+  setTimeout(function(){
+    if (!filled()) {
+      slot.style.display = 'none';
+      observer.disconnect();
+    }
+  }, 12000);
+})();
+</script>
+
 </body>
-  </html>
+      </html>
